@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Optional rival-family pass. No automatic fallback to paid APIs."""
+"""Optional second editing pass through the Codex CLI."""
 import argparse
-import os
 import shutil
 import subprocess
 import sys
@@ -22,31 +21,25 @@ def split_reply(raw):
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('file',nargs='?',default='-')
-    p.add_argument('--writer',choices=['gpt','claude','gemini'],default=os.getenv('DESLOP_WRITER','gpt'))
     p.add_argument('--timeout',type=int,default=180)
     a=p.parse_args(argv)
     if a.timeout<=0: p.error('тайм-аут должен быть положительным')
-    if a.writer not in ('gpt','claude','gemini'): p.error('неизвестное семейство модели')
     try: draft=sys.stdin.read() if a.file=='-' else Path(a.file).read_text(encoding='utf-8-sig')
     except (OSError,UnicodeError) as e: print(e,file=sys.stderr); return 66
     if not draft.strip(): print('Пустой черновик.',file=sys.stderr); return 66
     prompt=(Path(__file__).resolve().parents[1]/'prompts/cleanse.txt').read_text(encoding='utf-8')+'\n'+draft
-    model='claude' if a.writer=='gpt' else 'codex'
-    executable=shutil.which(model)
-    if not executable: print(f'Не найден {model}. Независимый проход не выполнен.',file=sys.stderr); return 127
+    executable=shutil.which('codex')
+    if not executable: print('Не найден Codex CLI. Повторный проход не выполнен.',file=sys.stderr); return 127
     try:
         with tempfile.TemporaryDirectory(prefix='anti-iishnik-') as td:
             out=Path(td)/'reply.txt'
-            if model=='codex':
-                cmd=[executable,'exec','--skip-git-repo-check','--sandbox','read-only','--output-last-message',str(out),'-']
-            else:
-                cmd=[executable,'-p','--tools','','--output-format','text']
+            cmd=[executable,'exec','--skip-git-repo-check','--sandbox','read-only','--output-last-message',str(out),'-']
             r=subprocess.run(cmd,input=prompt,text=True,encoding='utf-8',capture_output=True,timeout=a.timeout,cwd=td)
             if r.returncode:
                 print(f'Редактор завершился с кодом {r.returncode}.',file=sys.stderr); return 70
-            if model=='codex' and not out.is_file():
+            if not out.is_file():
                 print('Codex не создал итоговый файл.',file=sys.stderr); return 65
-            body,notes=split_reply(out.read_text(encoding='utf-8') if model=='codex' else r.stdout)
+            body,notes=split_reply(out.read_text(encoding='utf-8'))
     except subprocess.TimeoutExpired: print('Тайм-аут редактора.',file=sys.stderr); return 124
     except (OSError,UnicodeError,ValueError) as e: print(e,file=sys.stderr); return 65
     print(body)
