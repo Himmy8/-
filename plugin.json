@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "Gleb Pyregov (Himmy8)",
+    "url": "https://github.com/Himmy8"
+  },
+  "description": "Редактура русскоязычных и англоязычных текстов с локальным анализатором стилистики на Python. Экономичный режим по умолчанию, без сторонних API.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Productivity",
+        "defaultPrompt": "Примени Анти ИИшник к моему тексту в экономичном режиме.",
+        "developerName": "Gleb Pyregov (Himmy8)",
+        "displayName": "Анти ИИшник",
+        "longDescription": "Анализирует и редактирует тексты на русском и английском языках, сохраняя смысл, цифры и ссылки. Локальный анализатор Python работает без API. Экономичный режим включён по умолчанию. Дополнительный проход Codex CLI возможен только с разрешения пользователя.",
+        "shortDescription": "Редактура без клише"
+      }
+    }
+  },
+  "keywords": [
+    "редактура",
+    "стилистика",
+    "русский язык",
+    "SlopMonster",
+    "deslop",
+    "humanize"
+  ],
+  "license": "MIT",
+  "name": "anti-iishnik",
+  "repository": "https://github.com/Himmy8/-",
+  "version": "1.0.2"
+}
